@@ -154,9 +154,9 @@ test('a failed load explains itself and recovers', async ({ page }) => {
 
 test('the chosen theme is kept', async ({ page }) => {
   await sampleBoard(page)
-  await page.getByRole('button', { name: /^Theme/ }).click()
+  await page.getByRole('button', { name: /^Customize/ }).click()
   await page.locator('.theme-option', { hasText: 'Desert' }).click()
-  await expect(page.locator('html')).toHaveAttribute('style', /#f8f0e2/)
+  await expect(page.locator('html')).toHaveAttribute('style', /#fdf3e7/)
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Theme: Desert' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Customize theme, now Desert' })).toBeVisible()
 })

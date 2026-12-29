@@ -19,34 +19,34 @@ export type ThemeId = 'sunset' | 'midnight' | 'jungle' | 'desert' | 'ocean' | 'a
 
 export const THEMES: Theme[] = [
   {
-    id: 'alpine', name: 'Alpine', blurb: 'Snow, mist and mountain blue',
-    palette: ['#f5f7fa', '#dfe5ec', '#adbcce', '#687d97', '#38455a'],
-    card: '#ffffff', ink: '#2b3648', muted: '#56647a', accent: '#50678a', onAccent: '#ffffff',
+    id: 'alpine', name: 'Alpine', blurb: 'Snowy peaks and icy blue',
+    palette: ['#f3f8fd', '#d3e3f3', '#a4c0d7', '#6f8fae', '#2c4159'],
+    card: '#ffffff', ink: '#263a50', muted: '#4a6078', accent: '#3f668f', onAccent: '#ffffff',
   },
   {
-    id: 'ocean', name: 'Ocean', blurb: 'Seafoam, turquoise and marine blue',
-    palette: ['#eff8f8', '#cbe3e4', '#88bbbe', '#4b7b91', '#2d4557'],
-    card: '#ffffff', ink: '#233848', muted: '#4c6675', accent: '#35687f', onAccent: '#ffffff',
+    id: 'ocean', name: 'Ocean', blurb: 'Rolling turquoise and seafoam',
+    palette: ['#eff9f4', '#c8e4d7', '#7db8b0', '#2e8e85', '#164650'],
+    card: '#ffffff', ink: '#143d47', muted: '#3d6068', accent: '#1b6d6a', onAccent: '#ffffff',
   },
   {
-    id: 'jungle', name: 'Jungle', blurb: 'Lush greens and botanical tones',
-    palette: ['#ebf0e6', '#ccd8c1', '#819978', '#42624c', '#223c2e'],
-    card: '#fcfdfa', ink: '#223c2e', muted: '#50665a', accent: '#42624c', onAccent: '#ffffff',
+    id: 'jungle', name: 'Jungle', blurb: 'Misty rainforest greens',
+    palette: ['#f3f5e8', '#ccd4b1', '#93ab78', '#4d7550', '#21382a'],
+    card: '#fdfefa', ink: '#21382a', muted: '#4a604f', accent: '#3b6744', onAccent: '#ffffff',
   },
   {
-    id: 'desert', name: 'Desert', blurb: 'Sandstone, terracotta and warm neutrals',
-    palette: ['#f8f0e2', '#e4d3b3', '#cda57b', '#ac7253', '#5c4637'],
-    card: '#fffdf9', ink: '#4a372b', muted: '#745c4b', accent: '#95583a', onAccent: '#ffffff',
+    id: 'desert', name: 'Desert', blurb: 'Golden dunes and burnt orange',
+    palette: ['#fdf3e7', '#f9d7b3', '#e6a35c', '#c9632e', '#5a2f1a'],
+    card: '#fffdfa', ink: '#4d2b1b', muted: '#744d38', accent: '#a0461c', onAccent: '#ffffff',
   },
   {
-    id: 'sunset', name: 'Sunset', blurb: 'Dusty pink, amber and warm cream',
-    palette: ['#fdf1e7', '#f2dacb', '#dc9e88', '#b37686', '#4e3748'],
-    card: '#fffdfb', ink: '#4e3748', muted: '#7a5f70', accent: '#93526a', onAccent: '#ffffff',
+    id: 'sunset', name: 'Sunset', blurb: 'Peach skies over a winding river',
+    palette: ['#fff2ea', '#fdc5a4', '#f59a7c', '#a9667f', '#4b2c3f'],
+    card: '#fffdfc', ink: '#4b2c3f', muted: '#74505f', accent: '#96455a', onAccent: '#ffffff',
   },
   {
-    id: 'midnight', name: 'Midnight', blurb: 'Deep navy, moonlight and soft blue', dark: true,
-    palette: ['#131826', '#21293e', '#394764', '#9faee3', '#e5eaf7'],
-    card: '#232c42', ink: '#e5eaf7', muted: '#a8b3cf', accent: '#9faee3', onAccent: '#131826',
+    id: 'midnight', name: 'Midnight', blurb: 'Indigo hills under a crescent moon', dark: true,
+    palette: ['#13163a', '#232754', '#4a4a86', '#b9abf2', '#ebe8fb'],
+    card: '#232754', ink: '#ebe8fb', muted: '#bab8dd', accent: '#b9abf2', onAccent: '#13163a',
   },
 ]
 

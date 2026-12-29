@@ -3,11 +3,12 @@ import { flushSync } from 'react-dom'
 import { BoardView } from './components/BoardView'
 import { FilterBar } from './components/FilterBar'
 import { Header } from './components/Header'
-import { Landscape } from './components/Landscape'
 import { BoardSkeleton, EmptyBoard, LoadError } from './components/States'
 import { TagManager } from './components/TagManager'
 import { NewTaskDialog, TaskDetail } from './components/TaskDialogs'
+import { ThemePicker } from './components/ThemePicker'
 import { Toast } from './components/Toast'
+import { BACKDROP, loadBackdrop } from './lib/backdrops'
 import { isFiltering, matches, NO_FILTERS, summarize } from './lib/board'
 import { applyTheme, saveTheme, type Theme } from './lib/themes'
 import type { TagKind } from './lib/types'
@@ -20,6 +21,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   const [openId, setOpenId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [managing, setManaging] = useState<TagKind | null>(null)
+  const latestTheme = useRef(initialTheme.id)
   const searchRef = useRef<HTMLInputElement>(null)
 
   const { phase, data } = board
@@ -27,9 +29,12 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   const open = data.tasks.find((t) => t.id === openId)
   const visible = useMemo(() => new Set(data.tasks.filter((t) => matches(t, filters)).map((t) => t.id)), [data.tasks, filters])
 
-  function chooseTheme(next: Theme) {
+  async function chooseTheme(next: Theme) {
     if (next.id === theme.id) return
     saveTheme(next)
+    latestTheme.current = next.id
+    await loadBackdrop(next.id)
+    if (latestTheme.current !== next.id) return // a later pick won while this one loaded
     const change = () => {
       applyTheme(next)
       flushSync(() => setTheme(next))
@@ -55,9 +60,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   return (
     <>
-      <Landscape theme={theme.id} />
+      <img className="backdrop" src={BACKDROP[theme.id].full} alt="" />
       <div className="app">
-        <Header stats={ready ? summarize(data.tasks) : null} theme={theme} onTheme={chooseTheme} onNew={() => setCreating(true)} />
+        <Header stats={ready ? summarize(data.tasks) : null} onNew={() => setCreating(true)} />
         {ready && (
           <FilterBar
             ref={searchRef}
@@ -78,6 +83,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
           )}
         </main>
       </div>
+      <ThemePicker theme={theme} onTheme={chooseTheme} />
       {creating && <NewTaskDialog board={board} onClose={() => setCreating(false)} onManage={setManaging} />}
       {open && <TaskDetail key={open.id} task={open} board={board} onClose={() => setOpenId(null)} onManage={setManaging} />}
       {managing && <TagManager kind={managing} board={board} onClose={() => setManaging(null)} />}

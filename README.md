@@ -23,7 +23,7 @@ You need Node 22 and a free [Supabase](https://supabase.com) project.
 | `src/lib/board.ts` | Pure board logic: ordering, filters, due dates, stats |
 | `src/lib/useBoard.ts` | Board state, optimistic saves, rollback and retry |
 | `src/lib/useFlip.ts` | The single animation mechanism that moves cards |
-| `src/lib/themes.ts` | Theme colors, applied as CSS variables |
+| `src/lib/themes.ts` | Theme colors, applied as CSS variables (pictures are in `src/assets/themes`) |
 | `src/components` | The interface |
 
 - **Guests.** The first visit signs in anonymously. The session lives in the browser, so clearing site data starts a new board.
