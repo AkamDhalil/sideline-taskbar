@@ -1,0 +1,87 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { BoardView } from './components/BoardView'
+import { FilterBar } from './components/FilterBar'
+import { Header } from './components/Header'
+import { Landscape } from './components/Landscape'
+import { BoardSkeleton, EmptyBoard, LoadError } from './components/States'
+import { TagManager } from './components/TagManager'
+import { NewTaskDialog, TaskDetail } from './components/TaskDialogs'
+import { Toast } from './components/Toast'
+import { isFiltering, matches, NO_FILTERS, summarize } from './lib/board'
+import { applyTheme, saveTheme, type Theme } from './lib/themes'
+import type { TagKind } from './lib/types'
+import { useBoard } from './lib/useBoard'
+
+export function App({ initialTheme }: { initialTheme: Theme }) {
+  const board = useBoard()
+  const [theme, setTheme] = useState(initialTheme)
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [managing, setManaging] = useState<TagKind | null>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  const { phase, data } = board
+  const ready = phase.name === 'ready'
+  const open = data.tasks.find((t) => t.id === openId)
+  const visible = useMemo(() => new Set(data.tasks.filter((t) => matches(t, filters)).map((t) => t.id)), [data.tasks, filters])
+
+  function chooseTheme(next: Theme) {
+    if (next.id === theme.id) return
+    saveTheme(next)
+    const change = () => {
+      applyTheme(next)
+      flushSync(() => setTheme(next))
+    }
+    // Cross-fades the whole workspace where the browser supports it.
+    if ('startViewTransition' in document) document.startViewTransition(change)
+    else change()
+  }
+
+  useEffect(() => {
+    if (!ready) return
+    function onKey(e: KeyboardEvent) {
+      const typing = (e.target as HTMLElement).closest('input, textarea, select, dialog')
+      if (typing || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'n') setCreating(true)
+      else if (e.key === '/') searchRef.current?.focus()
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [ready])
+
+  return (
+    <>
+      <Landscape theme={theme.id} />
+      <div className="app">
+        <Header stats={ready ? summarize(data.tasks) : null} theme={theme} onTheme={chooseTheme} onNew={() => setCreating(true)} />
+        {ready && (
+          <FilterBar
+            ref={searchRef}
+            filters={filters}
+            onChange={setFilters}
+            members={data.members}
+            labels={data.labels}
+            shown={isFiltering(filters) ? visible.size : null}
+            onManage={setManaging}
+          />
+        )}
+        <main>
+          {phase.name === 'loading' && <BoardSkeleton />}
+          {phase.name === 'error' && <LoadError message={phase.message} onRetry={board.load} />}
+          {ready && data.tasks.length === 0 && <EmptyBoard onNew={() => setCreating(true)} onSample={board.loadSample} />}
+          {ready && data.tasks.length > 0 && (
+            <BoardView board={board} visible={visible} filtering={isFiltering(filters)} onOpen={setOpenId} />
+          )}
+        </main>
+      </div>
+      {creating && <NewTaskDialog board={board} onClose={() => setCreating(false)} onManage={setManaging} />}
+      {open && <TaskDetail key={open.id} task={open} board={board} onClose={() => setOpenId(null)} onManage={setManaging} />}
+      {managing && <TagManager kind={managing} board={board} onClose={() => setManaging(null)} />}
+      {board.problem && <Toast problem={board.problem} onClose={board.clearProblem} />}
+    </>
+  )
+}
