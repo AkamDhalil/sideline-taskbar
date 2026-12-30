@@ -8,7 +8,7 @@ import { flushSync } from 'react-dom'
 import { STATUSES, STATUS_NAME, type Status, type Tag, type Task } from '../lib/types'
 import { reason, type Board } from '../lib/useBoard'
 import { GLIDE, reducedMotion, useFlip } from '../lib/useFlip'
-import { TaskCard } from './TaskCard'
+import { DoneToggle, TaskCard } from './TaskCard'
 
 /** Where the held card would land: which column, and in front of which card (null = at the end). */
 interface Slot {
@@ -126,9 +126,40 @@ export function BoardView({ board, visible, filtering, onOpen }: Props) {
     }),
   )
 
+  /** Where each task was before its circle was clicked, so a second click puts it back. */
+  const cameFrom = useRef(new Map<string, Slot>())
+  const refocus = useRef<{ id: string; byKeyboard: boolean } | null>(null)
+
+  function toggleDone(task: Task, byKeyboard: boolean) {
+    refocus.current = { id: task.id, byKeyboard }
+    if (task.status === 'done') {
+      const back = cameFrom.current.get(task.id) ?? { status: 'todo', beforeId: null }
+      cameFrom.current.delete(task.id)
+      const stillThere = board.column(back.status).some((t) => t.id === back.beforeId)
+      board.move(task.id, back.status, stillThere ? back.beforeId : null)
+      setLandedId(null)
+      setSpoken(`${task.title} moved back to ${STATUS_NAME[back.status]}`)
+    } else {
+      const column = board.column(task.status)
+      cameFrom.current.set(task.id, { status: task.status, beforeId: column[column.indexOf(task) + 1]?.id ?? null })
+      board.move(task.id, 'done', board.column('done')[0]?.id ?? null)
+      setLandedId(task.id)
+      setSpoken(`${task.title} is done`)
+    }
+  }
+
+  // The card is redrawn in its new column, so hand focus to its circle there.
+  useLayoutEffect(() => {
+    const target = refocus.current
+    if (!target) return
+    refocus.current = null
+    boardRef.current?.querySelector<HTMLElement>(`[data-flip="${target.id}"] .done-toggle`)?.focus({ preventScroll: !target.byKeyboard })
+  }, [tasks])
+
   function finish(cancelled: boolean) {
     if (held && slot && !cancelled) {
       board.move(held.id, slot.status, slot.beforeId)
+      cameFrom.current.delete(held.id)
       setSpoken(`Dropped ${held.title} in ${STATUS_NAME[slot.status]}`)
       setLandedId(slot.status === 'done' && held.status !== 'done' ? held.id : null)
     } else setSpoken('Move cancelled')
@@ -166,7 +197,7 @@ export function BoardView({ board, visible, filtering, onOpen }: Props) {
               </h2>
               <ul>
                 {cards.map((t) => (
-                  <Draggable key={t.id} task={t} members={members} labels={labels} landed={t.id === landedId} onOpen={onOpen} />
+                  <Draggable key={t.id} task={t} members={members} labels={labels} landed={t.id === landedId} onOpen={onOpen} onToggle={toggleDone} />
                 ))}
               </ul>
               {cards.length === 0 && <p className="column-empty">{filtering ? 'No matches here' : EMPTY[status]}</p>}
@@ -207,9 +238,10 @@ interface DraggableProps {
   labels: Tag[]
   landed: boolean
   onOpen: (id: string) => void
+  onToggle: (task: Task, byKeyboard: boolean) => void
 }
 
-function Draggable({ task, landed, onOpen, ...rest }: DraggableProps) {
+function Draggable({ task, landed, onOpen, onToggle, ...rest }: DraggableProps) {
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: task.id })
   return (
     <li data-flip={task.id} className={isDragging ? 'slot' : ''}>
@@ -226,6 +258,7 @@ function Draggable({ task, landed, onOpen, ...rest }: DraggableProps) {
       >
         <TaskCard task={task} {...rest} />
       </button>
+      {!isDragging && <DoneToggle task={task} labels={rest.labels} onToggle={(byKeyboard) => onToggle(task, byKeyboard)} />}
     </li>
   )
 }

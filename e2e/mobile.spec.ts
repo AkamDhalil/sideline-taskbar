@@ -23,3 +23,11 @@ test('the page itself never scrolls sideways', async ({ page }) => {
   await sampleBoard(page)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test('tapping a circle finishes a task on a phone', async ({ page }) => {
+  await sampleBoard(page)
+  const circle = page.getByRole('checkbox', { name: /^Write the offside lesson/ })
+  const box = (await circle.boundingBox())!
+  await page.touchscreen.tap(box.x - 6, box.y + box.height + 5) // a near miss still counts
+  await expect(column(page, 'Done')).toContainText('Write the offside lesson')
+})

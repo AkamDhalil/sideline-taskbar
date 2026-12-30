@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { card, column, drag, sampleBoard, saved, titles } from './helpers'
 
 test('a first visit creates a guest and an empty board', async ({ page }) => {
@@ -168,4 +168,49 @@ test('the chosen theme is kept', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('style', /#fdf3e7/)
   await page.reload()
   await expect(page.getByRole('button', { name: 'Customize theme, now Desert' })).toBeVisible()
+})
+
+const circle = (page: Page, title: string) => page.getByRole('checkbox', { name: `${title}, done`, exact: true })
+
+test('clicking a card’s circle finishes the task, and clicking again puts it back', async ({ page }) => {
+  await sampleBoard(page)
+  const before = await titles(page, 'To do')
+  let write = saved(page)
+  await circle(page, 'Write the offside lesson for soccer').click()
+  await expect(column(page, 'Done')).toContainText('Write the offside lesson')
+  await expect(page.locator('.pet')).toHaveAttribute('data-act', 'cheer')
+  await expect(page.getByRole('dialog')).toHaveCount(0) // it doesn't open the card
+  await write
+  await page.waitForTimeout(400)
+  write = saved(page)
+  await circle(page, 'Write the offside lesson for soccer').click()
+  await write
+  expect(await titles(page, 'To do')).toEqual(before)
+  await page.reload()
+  await expect(card(page, 'Write the offside lesson')).toBeVisible()
+  expect(await titles(page, 'To do')).toEqual(before)
+})
+
+test('the circle works from the keyboard and keeps focus', async ({ page }) => {
+  await sampleBoard(page)
+  const toggle = circle(page, 'Draw referee signal cards')
+  await toggle.focus()
+  await page.keyboard.press('Space')
+  await expect(column(page, 'Done')).toContainText('Draw referee')
+  await expect(toggle).toBeFocused()
+  await expect(toggle).toBeChecked()
+  await page.keyboard.press('Space')
+  await expect(column(page, 'In progress')).toContainText('Draw referee')
+  await expect(toggle).not.toBeChecked()
+})
+
+test('every circle lines up with its card’s tick', async ({ page }) => {
+  await sampleBoard(page)
+  const gaps = await page.locator('.column li').evaluateAll((items) => items.map((li) => {
+    const a = li.querySelector('.tick')!.getBoundingClientRect()
+    const b = li.querySelector('.done-toggle')!.getBoundingClientRect()
+    return Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top))
+  }))
+  expect(gaps.length).toBe(9)
+  expect(Math.max(...gaps)).toBeLessThanOrEqual(1)
 })

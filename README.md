@@ -1,6 +1,6 @@
 # Sideline
 
-A Kanban task board for small teams. Drag work from To do to Done, assign people, label and discuss tasks, and pick a landscape theme for your workspace. Each theme comes with a small pet that lives in the header and celebrates when you finish a task.
+A Kanban task board for small teams. Drag work from To do to Done, or click a card’s circle to finish it, assign people, label and discuss tasks, and pick a landscape theme for your workspace. Each theme comes with a small pet that lives in the header and celebrates when you finish a task.
 
 Built with React 19, TypeScript, Vite, dnd-kit and Supabase (Postgres, anonymous auth, row-level security).
 
