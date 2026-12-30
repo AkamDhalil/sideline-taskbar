@@ -67,14 +67,14 @@ export function FilterBar({ ref, filters, onChange, members, labels, shown, onMa
         </div>
       )}
       {shown !== null && (
-        <button className="btn quiet" onClick={() => onChange(NO_FILTERS)}>
+        <button className="btn quiet clear" onClick={() => onChange(NO_FILTERS)}>
           <X size={15} aria-hidden /> Clear filters <span className="count" role="status">{shown} found</span>
         </button>
       )}
       {children}
       <div className="manage">
-        <button className="btn quiet" onClick={() => onManage('members')}><Users size={16} aria-hidden /> Team</button>
-        <button className="btn quiet" onClick={() => onManage('labels')}><TagIcon size={16} aria-hidden /> Labels</button>
+        <button className="btn quiet" onClick={() => onManage('members')}><Users size={16} aria-hidden /> <span>Team</span></button>
+        <button className="btn quiet" onClick={() => onManage('labels')}><TagIcon size={16} aria-hidden /> <span>Labels</span></button>
       </div>
     </div>
   )

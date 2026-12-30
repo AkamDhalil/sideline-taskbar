@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { BoardView } from './components/BoardView'
 import { FilterBar } from './components/FilterBar'
 import { Header } from './components/Header'
-import { Pet } from './components/Pet'
+import { Pet, usePetFits } from './components/Pet'
 import { BoardSkeleton, EmptyBoard, LoadError } from './components/States'
 import { TagManager } from './components/TagManager'
 import { NewTaskDialog, TaskDetail } from './components/TaskDialogs'
@@ -16,17 +16,10 @@ import { applyTheme, saveTheme, type Theme } from './lib/themes'
 import type { TagKind } from './lib/types'
 import { useBoard } from './lib/useBoard'
 
-const wide = matchMedia('(min-width: 1081px)')
-const onWide = (changed: () => void) => {
-  wide.addEventListener('change', changed)
-  return () => wide.removeEventListener('change', changed)
-}
-
 export function App({ initialTheme }: { initialTheme: Theme }) {
   const board = useBoard()
   const [theme, setTheme] = useState(initialTheme)
   const [petOn, setPetOn] = useState(savedPetOn)
-  const isWide = useSyncExternalStore(onWide, () => wide.matches)
   const [filters, setFilters] = useState(NO_FILTERS)
   const [openId, setOpenId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
@@ -73,15 +66,16 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [ready])
 
-  // It walks beside the filters. On smaller screens they fill their row, so it uses the free space above.
+  // It walks in the search row while there is room there, and in the row above when there isn't.
   const pet = petOn && ready && <Pet theme={theme.id} tasks={data.tasks} />
+  const [petSpot, petFits] = usePetFits()
 
   return (
     <>
       <img className="backdrop" src={BACKDROP[theme.id].full} alt="" />
       <div className="app">
         <Header stats={ready ? summarize(data.tasks) : null} onNew={() => setCreating(true)}>
-          {!isWide && pet}
+          {!petFits && pet}
         </Header>
         {ready && (
           <FilterBar
@@ -93,7 +87,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
             shown={isFiltering(filters) ? visible.size : null}
             onManage={setManaging}
           >
-            {isWide && pet}
+            {petOn && <div className="pet-spot" ref={petSpot}>{petFits && pet}</div>}
           </FilterBar>
         )}
         <main>

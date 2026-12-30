@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { PET } from '../lib/pets'
 import type { ThemeId } from '../lib/themes'
 import type { Status, Task } from '../lib/types'
@@ -17,6 +17,23 @@ const SIZE = 56 // matches --pet in styles.css
 const SPEED = 34 // px per second
 const SLEEP_AFTER = 45_000
 const CHEER = 1500
+
+/** Watches a spot in the layout. The spot keeps its size with or without the pet in it, so this can't flicker. */
+export function usePetFits() {
+  const [fits, setFits] = useState(false)
+  const spot = useCallback((el: HTMLElement | null) => {
+    if (!el) return
+    const measure = () => setFits(el.clientWidth >= SIZE)
+    const watch = new ResizeObserver(measure)
+    watch.observe(el)
+    measure()
+    return () => {
+      watch.disconnect()
+      setFits(false)
+    }
+  }, [])
+  return [spot, fits] as const
+}
 
 /**
  * A companion that lives in an empty stretch of the top bar. The lane is an ordinary flex item, so it only
