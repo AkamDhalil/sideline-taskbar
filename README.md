@@ -1,6 +1,6 @@
 # Sideline
 
-A Kanban task board for small teams. Drag work from To do to Done, assign people, label and discuss tasks, and pick a landscape theme for your workspace.
+A Kanban task board for small teams. Drag work from To do to Done, assign people, label and discuss tasks, and pick a landscape theme for your workspace. Each theme comes with a small pet that lives in the header and celebrates when you finish a task.
 
 Built with React 19, TypeScript, Vite, dnd-kit and Supabase (Postgres, anonymous auth, row-level security).
 
@@ -24,6 +24,7 @@ You need Node 22 and a free [Supabase](https://supabase.com) project.
 | `src/lib/useBoard.ts` | Board state, optimistic saves, rollback and retry |
 | `src/lib/useFlip.ts` | The single animation mechanism that moves cards |
 | `src/lib/themes.ts` | Theme colors, applied as CSS variables (pictures are in `src/assets/themes`) |
+| `src/lib/pets.ts`, `src/components/Pet.tsx` | The pet for each theme (sprite sheets are in `src/assets/pets`) |
 | `src/components` | The interface |
 
 - **Guests.** The first visit signs in anonymously. The session lives in the browser, so clearing site data starts a new board.
@@ -37,6 +38,6 @@ You need Node 22 and a free [Supabase](https://supabase.com) project.
 | --- | --- |
 | `npm test` | Ordering, due dates, filters, and WCAG AA text contrast in all six themes |
 | `supabase/tests/run.sh` | Row-level security, against a local Postgres |
-| `npm run test:e2e` | The whole app in Chromium: guests, drag and drop by mouse, touch and keyboard, failures, themes |
+| `npm run test:e2e` | The whole app in Chromium: guests, drag and drop by mouse, touch and keyboard, failures, themes, pets |
 
 The last two need a local Postgres superuser, set through `PGHOST`, `PGPORT` and `PGUSER`. End-to-end tests use a small stand-in for Supabase (`e2e/local-supabase.mjs`) that runs queries on that Postgres with the real migration. Run `npx playwright install chromium` first, or set `CHROMIUM_PATH`.

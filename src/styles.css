@@ -61,6 +61,19 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .stat-late { margin-left: 10px; padding: 2px 8px; border-radius: 6px; color: var(--late); background: var(--late-bg); font-size: 12px; font-weight: 500; }
 .stats .stat-late b { color: inherit; }
 
+/* Pet: a lane in the header's free space. It clips, so the pet can never cover a control. */
+.pet-lane { --pet: 56px; position: relative; flex: 1 1 var(--pet); min-width: var(--pet); align-self: stretch; min-height: 58px; margin-block: -14px -8px; overflow: hidden; pointer-events: none; }
+.pet { position: absolute; left: 0; bottom: 0; width: var(--pet); height: var(--pet); pointer-events: auto; cursor: grab; touch-action: none; user-select: none; transition: transform linear 0s; }
+.pet[data-act='held'] { cursor: grabbing; }
+.pet-sprite { height: 100%; background-size: 400% 500%; animation: pet-idle 5s step-end infinite; }
+[data-mode='dark'] .pet-sprite { filter: brightness(1.2) drop-shadow(0 0 1.5px color-mix(in srgb, var(--accent) 80%, transparent)); }
+[data-act='walk'] .pet-sprite { background-position-y: 25%; animation: pet-frames .64s step-end infinite; }
+[data-act='held'] .pet-sprite { background-position-y: 50%; animation: pet-frames .8s step-end infinite; }
+[data-act='sleep'] .pet-sprite { background-position-y: 75%; animation: pet-frames 3.6s step-end infinite; }
+[data-act='cheer'] .pet-sprite { background-position-y: 100%; animation: pet-frames .75s step-end infinite; }
+@keyframes pet-frames { 0% { background-position-x: 0; } 25% { background-position-x: 33.333%; } 50% { background-position-x: 66.667%; } 75% { background-position-x: 100%; } }
+@keyframes pet-idle { 0%, 44%, 84% { background-position-x: 0; } 40%, 80% { background-position-x: 66.667%; } 56% { background-position-x: 33.333%; } 70% { background-position-x: 100%; } }
+
 /* Controls ---------------------------------------------------------------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 14px; white-space: nowrap;
@@ -259,10 +272,18 @@ time { color: var(--muted); font-size: 12px; font-weight: 500; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
 
 /* Smaller screens --------------------------------------------------------- */
+.pet-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); cursor: pointer; }
+.pet-switch b { display: block; font-size: 16px; font-weight: 600; }
+.pet-switch input { appearance: none; flex: none; width: 44px; min-height: 26px; height: 26px; padding: 3px; border-radius: 13px; background: color-mix(in srgb, var(--ink) 32%, var(--base)); border: 0; cursor: pointer; transition: background .2s; }
+.pet-switch input::before { content: ''; display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--base); transition: transform .2s var(--glide); }
+.pet-switch input:checked { background: var(--accent); }
+.pet-switch input:checked::before { transform: translateX(18px); }
+
 @media (max-width: 1080px) { .board { scroll-snap-type: x proximity; scroll-padding-inline: 28px; } .column { scroll-snap-align: start; } }
 @media (max-width: 720px) {
   .header { padding: 12px 16px 6px; flex-wrap: wrap; }
   .header h1 { font-size: 28px; }
+  .pet-lane { margin-block: -12px -6px; }
   .stats { order: 1; width: 100%; padding: 0; justify-content: space-between; }
   .filters { padding: 6px 16px 10px; overflow-x: auto; scrollbar-width: none; }
   .filters > * { flex: none; }
@@ -280,4 +301,6 @@ time { color: var(--muted); font-size: 12px; font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::backdrop, ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  .pet .pet-sprite { animation: none !important; }
+  [data-act='cheer'] .pet-sprite { background-position-x: 66.667%; }
 }

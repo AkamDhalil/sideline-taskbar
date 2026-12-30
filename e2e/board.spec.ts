@@ -66,9 +66,18 @@ test('reordering within a column works in both directions', async ({ page }) => 
 test('other cards glide out of the way while dragging', async ({ page }) => {
   await sampleBoard(page)
   await page.waitForTimeout(400)
+  // Watch every frame: a glide is short, so looking once afterwards could miss it.
+  const gliding = page.evaluate(() => new Promise<boolean>((done) => {
+    const stop = performance.now() + 5000
+    const look = () => {
+      const found = document.getAnimations().some((a) => a.effect instanceof KeyframeEffect && a.effect.target?.matches('li[data-flip]'))
+      if (found || performance.now() > stop) done(found)
+      else requestAnimationFrame(look)
+    }
+    look()
+  }))
   await drag(page, card(page, 'Draw referee'), card(page, 'Tune shot timing'))
-  const gliding = await page.evaluate(() => document.getAnimations().some((a) => a.effect instanceof KeyframeEffect && a.effect.target?.matches('li[data-flip]')))
-  expect(gliding).toBe(true)
+  expect(await gliding).toBe(true)
   await page.keyboard.press('Escape')
   await expect(column(page, 'In progress')).toContainText('Draw referee')
 })

@@ -3,13 +3,15 @@ import { flushSync } from 'react-dom'
 import { BoardView } from './components/BoardView'
 import { FilterBar } from './components/FilterBar'
 import { Header } from './components/Header'
+import { Pet } from './components/Pet'
 import { BoardSkeleton, EmptyBoard, LoadError } from './components/States'
 import { TagManager } from './components/TagManager'
 import { NewTaskDialog, TaskDetail } from './components/TaskDialogs'
 import { ThemePicker } from './components/ThemePicker'
 import { Toast } from './components/Toast'
-import { BACKDROP, loadBackdrop } from './lib/backdrops'
+import { BACKDROP, loadImage } from './lib/backdrops'
 import { isFiltering, matches, NO_FILTERS, summarize } from './lib/board'
+import { PET, savedPetOn, savePetOn } from './lib/pets'
 import { applyTheme, saveTheme, type Theme } from './lib/themes'
 import type { TagKind } from './lib/types'
 import { useBoard } from './lib/useBoard'
@@ -17,6 +19,7 @@ import { useBoard } from './lib/useBoard'
 export function App({ initialTheme }: { initialTheme: Theme }) {
   const board = useBoard()
   const [theme, setTheme] = useState(initialTheme)
+  const [petOn, setPetOn] = useState(savedPetOn)
   const [filters, setFilters] = useState(NO_FILTERS)
   const [openId, setOpenId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
@@ -33,7 +36,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     if (next.id === theme.id) return
     saveTheme(next)
     latestTheme.current = next.id
-    await loadBackdrop(next.id)
+    await Promise.all([loadImage(BACKDROP[next.id].full), petOn && loadImage(PET[next.id].sheet)])
     if (latestTheme.current !== next.id) return // a later pick won while this one loaded
     const change = () => {
       applyTheme(next)
@@ -42,6 +45,11 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     // Cross-fades the whole workspace where the browser supports it.
     if ('startViewTransition' in document) document.startViewTransition(change)
     else change()
+  }
+
+  function togglePet(on: boolean) {
+    savePetOn(on)
+    setPetOn(on)
   }
 
   useEffect(() => {
@@ -62,7 +70,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     <>
       <img className="backdrop" src={BACKDROP[theme.id].full} alt="" />
       <div className="app">
-        <Header stats={ready ? summarize(data.tasks) : null} onNew={() => setCreating(true)} />
+        <Header stats={ready ? summarize(data.tasks) : null} onNew={() => setCreating(true)}>
+          {petOn && <Pet theme={theme.id} tasks={data.tasks} />}
+        </Header>
         {ready && (
           <FilterBar
             ref={searchRef}
@@ -83,7 +93,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
           )}
         </main>
       </div>
-      <ThemePicker theme={theme} onTheme={chooseTheme} />
+      <ThemePicker theme={theme} onTheme={chooseTheme} petOn={petOn} onPet={togglePet} />
       {creating && <NewTaskDialog board={board} onClose={() => setCreating(false)} onManage={setManaging} />}
       {open && <TaskDetail key={open.id} task={open} board={board} onClose={() => setOpenId(null)} onManage={setManaging} />}
       {managing && <TagManager kind={managing} board={board} onClose={() => setManaging(null)} />}

@@ -1,14 +1,17 @@
 import { Check } from 'lucide-react'
 import { BACKDROP } from '../lib/backdrops'
+import { PET } from '../lib/pets'
 import { THEMES, type Theme } from '../lib/themes'
 
 interface Props {
   theme: Theme
   onTheme: (t: Theme) => void
+  petOn: boolean
+  onPet: (on: boolean) => void
 }
 
 /** Floating button in the corner. It shows the current scene, so it advertises what it opens. */
-export function ThemePicker({ theme, onTheme }: Props) {
+export function ThemePicker({ theme, onTheme, petOn, onPet }: Props) {
   return (
     <>
       <button className="customize" popoverTarget="themes" aria-label={`Customize theme, now ${theme.name}`}>
@@ -32,6 +35,13 @@ export function ThemePicker({ theme, onTheme }: Props) {
             </label>
           ))}
         </div>
+        <label className="pet-switch">
+          <span>
+            <b>Pet</b>
+            <span className="muted">Every theme has its own. This one is {/^[aeiou]/.test(PET[theme.id].name) ? 'an' : 'a'} {PET[theme.id].name}.</span>
+          </span>
+          <input type="checkbox" role="switch" checked={petOn} onChange={(e) => onPet(e.target.checked)} />
+        </label>
       </div>
     </>
   )

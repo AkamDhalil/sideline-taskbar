@@ -22,9 +22,9 @@ export const BACKDROP: Record<ThemeId, { full: string; small: string }> = {
   sunset: { full: sunset, small: sunsetSmall },
 }
 
-/** Resolves when a scene is ready to paint, so a theme change never fades to a blank page. */
-export async function loadBackdrop(id: ThemeId) {
+/** Resolves when a picture is ready to paint, so a theme change never fades to a blank page. */
+export async function loadImage(src: string) {
   const image = new Image()
-  image.src = BACKDROP[id].full
+  image.src = src
   await image.decode().catch(() => {}) // a missing picture still leaves a usable theme
 }
