@@ -10,6 +10,7 @@ const covered = (page: Page) =>
     const a = lane.getBoundingClientRect()
     const others = document.querySelectorAll('.header h1, .stats > *, .header-actions *, .filters > *, main, .customize')
     const hits = [...others].filter((el) => {
+      if (el === lane) return false
       const b = el.getBoundingClientRect()
       return a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5
     })
@@ -18,14 +19,30 @@ const covered = (page: Page) =>
 
 test('the pet has space of its own at every window size', async ({ page }) => {
   await sampleBoard(page)
-  for (const width of [320, 360, 390, 600, 721, 800, 1080, 1440, 1920]) {
+  for (const width of [320, 360, 390, 600, 721, 800, 1080, 1081, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 })
+    await expect(page.locator(width > 1080 ? '.filters .pet' : '.header .pet')).toHaveCount(1)
     const lane = await covered(page)
     expect(lane.hits, `at ${width}px`).toEqual([])
     expect(lane.clips).toBe('hidden')
-    expect(lane.width).toBeGreaterThanOrEqual(56)
+    if (width >= 360) await expect(pet(page), `at ${width}px`).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
+})
+
+test('the pet makes way when the search row fills up', async ({ page }) => {
+  await sampleBoard(page)
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await page.getByRole('searchbox').fill('a')
+  await expect(page.getByRole('button', { name: /Clear filters/ })).toBeVisible()
+  expect((await covered(page)).hits).toEqual([])
+  // Stand in for a big team.
+  await page.evaluate(() => {
+    const people = document.querySelector('.people')!
+    for (let i = 0; i < 9; i++) people.append(people.firstElementChild!.cloneNode(true))
+  })
+  await expect(pet(page)).toBeHidden()
+  expect((await covered(page)).hits).toEqual([])
 })
 
 test('the pet can be carried, but not out of its lane', async ({ page }) => {

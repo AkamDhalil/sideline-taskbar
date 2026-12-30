@@ -5,7 +5,7 @@ import type { summarize } from '../lib/board'
 interface Props {
   stats: ReturnType<typeof summarize> | null
   onNew: () => void
-  /** Fills the free space between the stats and the button. */
+  /** Fills the free space before the button. */
   children?: ReactNode
 }
 

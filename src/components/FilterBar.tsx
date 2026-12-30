@@ -1,5 +1,5 @@
 import { Search, Tag as TagIcon, Users, X } from 'lucide-react'
-import type { Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { NO_FILTERS, type Filters } from '../lib/board'
 import { PRIORITIES, PRIORITY_NAME, type Priority, type Tag, type TagKind } from '../lib/types'
 import { Avatar } from './TaskCard'
@@ -13,9 +13,11 @@ interface Props {
   /** Number of matches, or null when nothing is filtered. */
   shown: number | null
   onManage: (kind: TagKind) => void
+  /** Fills the free space before the Team and Labels buttons. */
+  children?: ReactNode
 }
 
-export function FilterBar({ ref, filters, onChange, members, labels, shown, onManage }: Props) {
+export function FilterBar({ ref, filters, onChange, members, labels, shown, onManage, children }: Props) {
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch })
   return (
     <div className="filters">
@@ -69,6 +71,7 @@ export function FilterBar({ ref, filters, onChange, members, labels, shown, onMa
           <X size={15} aria-hidden /> Clear filters <span className="count" role="status">{shown} found</span>
         </button>
       )}
+      {children}
       <div className="manage">
         <button className="btn quiet" onClick={() => onManage('members')}><Users size={16} aria-hidden /> Team</button>
         <button className="btn quiet" onClick={() => onManage('labels')}><TagIcon size={16} aria-hidden /> Labels</button>

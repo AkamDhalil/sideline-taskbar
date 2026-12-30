@@ -19,8 +19,8 @@ const SLEEP_AFTER = 45_000
 const CHEER = 1500
 
 /**
- * A companion that lives in the empty stretch of the header. The lane is an ordinary flex item, so it only
- * ever gets space nothing else is using, and it clips the pet, so the pet can't cover a control.
+ * A companion that lives in an empty stretch of the top bar. The lane is an ordinary flex item, so it only
+ * ever gets space nothing else is using. It clips the pet, and hides it when there isn't room to stand.
  */
 export function Pet({ theme, tasks }: { theme: ThemeId; tasks: Task[] }) {
   const lane = useRef<HTMLDivElement>(null)

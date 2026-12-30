@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { BoardView } from './components/BoardView'
 import { FilterBar } from './components/FilterBar'
@@ -16,10 +16,17 @@ import { applyTheme, saveTheme, type Theme } from './lib/themes'
 import type { TagKind } from './lib/types'
 import { useBoard } from './lib/useBoard'
 
+const wide = matchMedia('(min-width: 1081px)')
+const onWide = (changed: () => void) => {
+  wide.addEventListener('change', changed)
+  return () => wide.removeEventListener('change', changed)
+}
+
 export function App({ initialTheme }: { initialTheme: Theme }) {
   const board = useBoard()
   const [theme, setTheme] = useState(initialTheme)
   const [petOn, setPetOn] = useState(savedPetOn)
+  const isWide = useSyncExternalStore(onWide, () => wide.matches)
   const [filters, setFilters] = useState(NO_FILTERS)
   const [openId, setOpenId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
@@ -66,12 +73,15 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [ready])
 
+  // It walks beside the filters. On smaller screens they fill their row, so it uses the free space above.
+  const pet = petOn && ready && <Pet theme={theme.id} tasks={data.tasks} />
+
   return (
     <>
       <img className="backdrop" src={BACKDROP[theme.id].full} alt="" />
       <div className="app">
         <Header stats={ready ? summarize(data.tasks) : null} onNew={() => setCreating(true)}>
-          {petOn && <Pet theme={theme.id} tasks={data.tasks} />}
+          {!isWide && pet}
         </Header>
         {ready && (
           <FilterBar
@@ -82,7 +92,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
             labels={data.labels}
             shown={isFiltering(filters) ? visible.size : null}
             onManage={setManaging}
-          />
+          >
+            {isWide && pet}
+          </FilterBar>
         )}
         <main>
           {phase.name === 'loading' && <BoardSkeleton />}
